@@ -1,0 +1,68 @@
+const { request, response } = require("express");
+const Compra = require("../models/Compra");
+
+const regisrarCompra = async (req = request, res = response) => {
+    try {
+        const compra = new Compra(req.body);
+        await compra.save();
+        return res.status(201).send(compra);
+    } catch (error) {
+        return res.status(400).send({ error: true, message: "Invalid data", details: error.message });
+    }
+};
+
+const getCompra = async (req = request, res = response) => {
+    try {
+        const compras=await Compra.find().select('usuarioId vueloId fechaCompra ')
+        return res.status(200).send(compras);
+    } catch (error) {
+        return res.status(500).send({ error: true, message: "Internal Error" });
+    }
+};
+
+const getCompraById = async (req = request, res = response) => {
+    const { id } = req.params;
+    try {
+        const compra = await Compra.findById(id);
+        if (!compra) {
+            return res.status(404).send({ error: true, message: "Compra not found" });
+        }
+        return res.status(200).send(compra);
+    } catch (error) {
+        return res.status(500).send({ error: true, message: "Internal Error" });
+    }
+};
+
+const updateCompra = async (req = request, res = response) => {
+    const { id } = req.params;
+    try {
+        const updatedCompra = await Compra.findByIdAndUpdate(id, req.body, { new: true });
+        if (!updatedCompra) {
+            return res.status(404).send({ error: true, message: "Compra not found" });
+        }
+        return res.status(200).send({ message: "Compra updated successfully", compra: updatedCompra });
+    } catch (error) {
+        return res.status(500).send({ error: true, message: "Internal Error" });
+    }
+};
+
+const deleteCompra = async (req = request, res = response) => {
+    const { id } = req.params;
+    try {
+        const deletedCompra = await Compra.findByIdAndDelete(id);
+        if (!deletedCompra) {
+            return res.status(404).send({ error: true, message: "Compra not found" });
+        }
+        return res.status(200).send({ message: "Compra deleted successfully" });
+    } catch (error) {
+        return res.status(500).send({ error: true, message: "Internal Error" });
+    }
+};
+
+module.exports = {
+    regisrarCompra,
+    getCompra,
+    getCompraById,
+    updateCompra,
+    deleteCompra,
+};
