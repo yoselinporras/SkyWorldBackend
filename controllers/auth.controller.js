@@ -30,18 +30,18 @@ const registerUser = async (req, res) => {
             nombre,
             correo,
             contrasena: hashedPassword, 
-            codigoOTP: codigoOTP.base32// Guardamos el secreto OTP (en base32)
+            codigoOTP: otpSecret.base32// Guardamos el secreto OTP (en base32)
         });
         await user.save(); 
 
         // Generamos el código QR que el usuario debe escanear en Google Authenticator
-        const qrCode = await qrcode.toDataURL(codigoOTP.otpauth_url);
+        const qrCode = await qrcode.toDataURL(otpSecret.otpauth_url);
 
         // Respondemos con el QR (para que el frontend lo muestre) y el secreto (solo para pruebas)
         return res.status(201).json({
             message: "Usuario registrado correctamente",
             qrCode,              // El frontend mostrará este QR
-            secret: codigoOTP.base32 // ⚠ Solo para debug, no mostrar en producción
+            secret: otpSecret.base32 // ⚠ Solo para debug, no mostrar en producción
         });
 
     } catch (error) {
@@ -78,7 +78,7 @@ const login = async (req, res) => {
         const tempToken = jwt.sign(
             { id: user._id },               // En el payload ponemos el ID del usuario
             JWT_SECRET,
-            { expiresIn: "5m" }             // Dura 5 minutos porque solo sirve para el OTP
+            { expiresIn: "30m" }             // Dura 5 minutos porque solo sirve para el OTP
         );
 
         return res.status(200).json({
@@ -113,10 +113,10 @@ const verifyOtp = async (req, res) => {
 
         // Verificamos el código OTP
         const valid = speakeasy.totp.verify({
-            secret: user.otpSecret,           // El secreto guardado al registrar
+            secret: user.codigoOTP,           // El secreto guardado al registrar
             encoding: 'base32',
-            token: otpCode                    // El código que el usuario digitó
-            
+            token: otpCode,                    // El código que el usuario digitó
+            window:1
         });
 
         if (!valid) {

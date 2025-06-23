@@ -1,15 +1,8 @@
 {
-  "name": "proyecto-backend",
-  "version": "1.0.0",
-  "main": "index.js",
   "scripts": {
     "dev": "node --env-file=.env --watch index",
     "start": "node index"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "description": "",
   "dependencies": {
     "bcrypt": "^6.0.0",
     "cors": "^2.8.5",
