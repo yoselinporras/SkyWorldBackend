@@ -7,7 +7,7 @@ const { iniciarCronDeVuelos } = require('./cronjob/vuelos.cronjob');
 
 
 connectToDatabase();
-iniciarCronDeVuelos();
+//iniciarCronDeVuelos();
 
 app.use(express.json());
 app.use(cors());
