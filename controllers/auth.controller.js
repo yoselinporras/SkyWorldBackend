@@ -161,4 +161,4 @@ const verifyOtp = async (req, res) => {
 };
 
 
-module.exports = { registerUser, getUserByEmail, login , verifyOtp};
+module.exports = { registerUser,getUserByEmail, login , verifyOtp};
