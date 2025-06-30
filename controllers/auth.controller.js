@@ -53,6 +53,19 @@ const registerUser = async (req, res) => {
     }
 };
 
+const getUserByEmail = async (req = request, res = response) => {
+    const { email } = req.params;
+    try {
+        const user = await User.findOne(email);
+        if (!user) {
+            return res.status(404).send({ error: true, message: "User not found" });
+        }
+        return res.status(200).send(user);
+    } catch (error) {
+        return res.status(500).send({ error: true, message: "Internal Error" });
+    }
+};
+
 
 const login = async (req, res) => {
     try {
@@ -148,4 +161,4 @@ const verifyOtp = async (req, res) => {
 };
 
 
-module.exports = { registerUser, login , verifyOtp};
+module.exports = { registerUser, getUserByEmail, login , verifyOtp};
