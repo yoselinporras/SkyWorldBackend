@@ -56,7 +56,7 @@ const registerUser = async (req, res) => {
 const getUserByEmail = async (req = request, res = response) => {
     const { email } = req.params;
     try {
-        const user = await User.findOne(email);
+        const user = await User.findOne({correo:email});
         if (!user) {
             return res.status(404).send({ error: true, message: "User not found" });
         }
