@@ -3,7 +3,7 @@ const { registerUser, login, verifyOtp, getUserByEmail } = require("../controlle
 
 const router = express.Router();
 
-router.get("/", getUserByEmail)
+router.get("/:email", getUserByEmail)
 router.post("/registrar", registerUser);
 router.post("/login", login);
 router.post("/verify-otp", verifyOtp);
