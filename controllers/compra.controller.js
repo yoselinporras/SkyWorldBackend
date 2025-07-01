@@ -6,9 +6,8 @@ const regisrarCompra = async (req = request, res = response) => {
         const compra = new Compra(req.body);
         await compra.save();
         return res.status(201).json({
-    message: "Compra registrada con éxito."
-});
-
+            mensaje: "Compra realizada con éxito"
+        });
     } catch (error) {
         return res.status(400).send({ error: true, message: "Invalid data", details: error.message });
     }
