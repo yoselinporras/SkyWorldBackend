@@ -6,16 +6,21 @@ const regisrarCompra = async (req = request, res = response) => {
         const compra = new Compra(req.body);
         await compra.save();
         return res.status(201).json({
-            mensaje: "Compra realizada con éxito"
+            code: "purchaseSuccess"
         });
     } catch (error) {
-        return res.status(400).send({ error: true, message: "Invalid data", details: error.message });
+        return res.status(400).send({
+            error: true,
+            code: "invalidData",      
+            message: "Datos inválidos", 
+            details: error.message    
+        });
     }
 };
 
 const getCompra = async (req = request, res = response) => {
     try {
-        const compras=await Compra.find().select('usuarioId vueloId fechaCompra ')
+        const compras = await Compra.find().select('usuarioId vueloId fechaCompra ')
         return res.status(200).send(compras);
     } catch (error) {
         return res.status(500).send({ error: true, message: "Internal Error" });
