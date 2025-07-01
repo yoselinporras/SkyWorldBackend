@@ -20,7 +20,21 @@ const regisrarCompra = async (req = request, res = response) => {
 
 const getCompra = async (req = request, res = response) => {
     try {
-        const compras = await Compra.find().select('usuarioId vueloId fechaCompra ')
+        const compras = await Compra.find()
+            .populate("vueloId")
+            .select("usuarioId vueloId fechaCompra");
+        return res.status(200).json(compras);
+    } catch (error) {
+        return res.status(500).json({ error: true, message: "Internal Error" });
+    }
+};
+
+const getComprasByUsuario = async (req = request, res = response) => {
+    const { usuarioId } = req.params;
+    try {
+        const compras = await Compra.find({ usuarioId })
+            .populate('vueloId') 
+            .select('vueloId fechaCompra'); 
         return res.status(200).send(compras);
     } catch (error) {
         return res.status(500).send({ error: true, message: "Internal Error" });
@@ -69,6 +83,7 @@ const deleteCompra = async (req = request, res = response) => {
 module.exports = {
     regisrarCompra,
     getCompra,
+    getComprasByUsuario,
     getCompraById,
     updateCompra,
     deleteCompra,

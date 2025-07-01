@@ -1,8 +1,9 @@
 const express=require("express");
-const { getCompra, getCompraById, regisrarCompra, updateCompra, deleteCompra } = require("../controllers/compra.controller");
+const { getCompra, getCompraById, regisrarCompra, updateCompra, deleteCompra, getComprasByUsuario } = require("../controllers/compra.controller");
 const router=express.Router();
 const verifyToken = require("../middlewares/auth.middleware")
 
+router.get("/usuario/:usuarioId", verifyToken, getComprasByUsuario);
 router.get("/",verifyToken, getCompra);
 router.get("/:id", verifyToken, getCompraById);
 router.post("/", verifyToken, regisrarCompra);
