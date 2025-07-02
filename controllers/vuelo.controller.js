@@ -1,7 +1,7 @@
 const { request, response } = require("express");
 const Vuelo = require("../models/Vuelo");
 
-
+//obtener todos los vuelos
 const getVuelos = async (req = request, res = response) => {
     try {
         const vuelos = await Vuelo.find().select('codigo origen destino salidaUTC llegadaUTC');
@@ -11,6 +11,7 @@ const getVuelos = async (req = request, res = response) => {
     }
 };
 
+//traer vuelo por id
 const getVueloById = async (req = request, res = response) => {
     const { id } = req.params;
     try {
@@ -24,6 +25,7 @@ const getVueloById = async (req = request, res = response) => {
     }
 };
 
+//crear vuelo
 const createVuelo = async (req = request, res = response) => {
     try {
         const vuelo = new Vuelo(req.body);
@@ -34,6 +36,7 @@ const createVuelo = async (req = request, res = response) => {
     }
 };
 
+//actualizar vuelo
 const updateVuelo = async (req = request, res = response) => {
     const { id } = req.params;
     try {
@@ -47,6 +50,7 @@ const updateVuelo = async (req = request, res = response) => {
     }
 };
 
+//eliminra vuelo
 const deleteVuelo = async (req = request, res = response) => {
     const { id } = req.params;
     try {

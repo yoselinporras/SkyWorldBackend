@@ -1,6 +1,7 @@
 const { request, response } = require("express");
 const Compra = require("../models/Compra");
 
+//registrar compra
 const regisrarCompra = async (req = request, res = response) => {
     try {
         const compra = new Compra(req.body);
@@ -18,6 +19,7 @@ const regisrarCompra = async (req = request, res = response) => {
     }
 };
 
+//obtener todas las compras
 const getCompra = async (req = request, res = response) => {
     try {
         const compras = await Compra.find()
@@ -29,6 +31,7 @@ const getCompra = async (req = request, res = response) => {
     }
 };
 
+//obtener compras por usuario
 const getComprasByUsuario = async (req = request, res = response) => {
     const { usuarioId } = req.params;
     try {
@@ -41,6 +44,7 @@ const getComprasByUsuario = async (req = request, res = response) => {
     }
 };
 
+//obtener una compra por id
 const getCompraById = async (req = request, res = response) => {
     const { id } = req.params;
     try {
@@ -54,6 +58,7 @@ const getCompraById = async (req = request, res = response) => {
     }
 };
 
+//actualizar compra
 const updateCompra = async (req = request, res = response) => {
     const { id } = req.params;
     try {
@@ -67,6 +72,7 @@ const updateCompra = async (req = request, res = response) => {
     }
 };
 
+//eliminar compra
 const deleteCompra = async (req = request, res = response) => {
     const { id } = req.params;
     try {
