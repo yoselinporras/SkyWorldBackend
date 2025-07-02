@@ -14,6 +14,7 @@ const registerUser = async (req, res) => {
         if (existingUser) {
             return res.status(400).json({
                 error: true,
+                code: "invalidEmail",
                 message: "Correo ya registrado"
             });
         }
@@ -75,6 +76,7 @@ const login = async (req, res) => {
         if (!user) {
             return res.status(400).json({
                 error: true,
+                code: "invalidLogin", 
                 message: "Credenciales inválidas"
             });
         }
@@ -83,6 +85,7 @@ const login = async (req, res) => {
         if (!isMatch) {
             return res.status(400).json({
                 error: true,
+                code: "invalidLogin",
                 message: "Credenciales inválidas"
             });
         }
@@ -95,6 +98,7 @@ const login = async (req, res) => {
         );
 
         return res.status(200).json({
+            code: "codOTP",
             message: "Ingrese el código OTP",
             tempToken                        // El frontend debe pedir el OTP usando este token
         });
@@ -120,6 +124,7 @@ const verifyOtp = async (req, res) => {
         if (!user) {
             return res.status(400).json({
                 error: true,
+                code: "invalidLogin",
                 message: "Usuario no encontrado"
             });
         }
@@ -135,6 +140,7 @@ const verifyOtp = async (req, res) => {
         if (!valid) {
             return res.status(400).json({
                 error: true,
+                code: "invalidLogin",
                 message: "Código OTP inválido"
             });
         }
