@@ -1,15 +1,8 @@
 const cron = require('node-cron');
 const Vuelo = require('../models/Vuelo');
+const aeropuertos = require("./aeropuertos");
 
-const aeropuertos = [
-  { aeropuerto: "Juan Santamaría", pais: "Costa Rica", zonaHoraria: "America/Costa_Rica" },
-  { aeropuerto: "JFK", pais: "Estados Unidos", zonaHoraria: "America/New_York" },
-  { aeropuerto: "Barajas", pais: "España", zonaHoraria: "Europe/Madrid" },
-  { aeropuerto: "Heathrow", pais: "Reino Unido", zonaHoraria: "Europe/London" },
-  { aeropuerto: "Ezeiza", pais: "Argentina", zonaHoraria: "America/Argentina/Buenos_Aires" },
-  { aeropuerto: "El Dorado", pais: "Colombia", zonaHoraria: "America/Bogota" }
-];
-
+// Genera un código único para el vuelo 
 const generarCodigoVuelo = () => {
   const letras = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   return letras[Math.floor(Math.random() * letras.length)] +
@@ -17,15 +10,19 @@ const generarCodigoVuelo = () => {
          Math.floor(1000 + Math.random() * 9000);
 };
 
+// Genera un vuelo ramdom y guarda 
 const generarVuelo = async () => {
   const origen = aeropuertos[Math.floor(Math.random() * aeropuertos.length)];
   let destino;
+  // verifica destino sea diferente al origen
   do {
     destino = aeropuertos[Math.floor(Math.random() * aeropuertos.length)];
   } while (destino.pais === origen.pais);
 
   const now = new Date();
+  // hora de salida random
   const salidaUTC = new Date(now.getTime() + Math.floor(Math.random() * 60) * 60000);
+  // hora de llegada random entre 1 y 8 horas despues de la salida
   const llegadaUTC = new Date(salidaUTC.getTime() + (1 + Math.floor(Math.random() * 8)) * 3600000);
 
   const vuelo = new Vuelo({
@@ -40,6 +37,7 @@ const generarVuelo = async () => {
   console.log(`✈ Vuelo generado automáticamente: ${vuelo.codigo}`);
 };
 
+// cronjob cada minuto creando un vuelo
 const iniciarCronDeVuelos = () => {
   cron.schedule('* * * * *', async () => {
     try {

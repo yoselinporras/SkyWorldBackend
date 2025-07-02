@@ -20,29 +20,28 @@ const registerUser = async (req, res) => {
         }
 
         const salt = bcrypt.genSaltSync(10);              
-        const hashedPassword = bcrypt.hashSync(contrasena, salt); 
+        const hashedPassword = bcrypt.hashSync(contrasena, salt); //INCRIPTA LA CONTRASEÑA
 
-        // Generamos el secreto OTP único para este usuario
-        const otpSecret = speakeasy.generateSecret({
-            name: `MiApp (${correo})`  // Esto hace que en la app diga "MiApp (correo)"
+        const otpSecret = speakeasy.generateSecret({// Genera un secreto OTP único usando Speakeasy
+            name: `SkyWorld (${correo})`  // Nombre Google Authenticator
         });
 
         const user = new User({
             nombre,
             correo,
             contrasena: hashedPassword, 
-            codigoOTP: otpSecret.base32// Guardamos el secreto OTP (en base32)
+            codigoOTP: otpSecret.base32// Guarda el secreto OTP en base32
         });
         await user.save(); 
 
-        // Generamos el código QR que el usuario debe escanear en Google Authenticator
+        // Genera el cpdigo QR 
         const qrCode = await qrcode.toDataURL(otpSecret.otpauth_url);
 
-        // Respondemos con el QR (para que el frontend lo muestre) y el secreto (solo para pruebas)
+        
         return res.status(201).json({
             message: "Usuario registrado correctamente",
-            qrCode,              // El frontend mostrará este QR
-            secret: otpSecret.base32 // ⚠ Solo para debug, no mostrar en producción
+            qrCode,              
+            secret: otpSecret.base32 
         });
 
     } catch (error) {
@@ -53,7 +52,7 @@ const registerUser = async (req, res) => {
         });
     }
 };
-
+//Buscar usuario por correo
 const getUserByEmail = async (req = request, res = response) => {
     const { email } = req.params;
     try {
@@ -67,7 +66,7 @@ const getUserByEmail = async (req = request, res = response) => {
     }
 };
 
-
+// Inicio de sesión
 const login = async (req, res) => {
     try {
         const { correo, contrasena } = req.body;  
@@ -80,7 +79,7 @@ const login = async (req, res) => {
                 message: "Credenciales inválidas"
             });
         }
-
+        // Verifica contraseña 
         const isMatch = bcrypt.compareSync(contrasena, user.contrasena);
         if (!isMatch) {
             return res.status(400).json({
@@ -90,17 +89,17 @@ const login = async (req, res) => {
             });
         }
 
-        // Generamos un token TEMPORAL (para el paso de OTP)
+        // Genera un token temporal válido por 30 minutos
         const tempToken = jwt.sign(
-            { id: user._id },               // En el payload ponemos el ID del usuario
+            { id: user._id },               
             JWT_SECRET,
-            { expiresIn: "30m" }             // Dura 5 minutos porque solo sirve para el OTP
+            { expiresIn: "30m" }      
         );
 
         return res.status(200).json({
             code: "codOTP",
             message: "Ingrese el código OTP",
-            tempToken                        // El frontend debe pedir el OTP usando este token
+            tempToken                        
         });
 
     } catch (error) {
@@ -111,12 +110,12 @@ const login = async (req, res) => {
         });
     }
 };
-
+//Verificación de OTP
 const verifyOtp = async (req, res) => {
     try {
-        const { tempToken, otpCode } = req.body;    // Recibimos el token temporal y el código OTP
+        const { tempToken, otpCode } = req.body;   
 
-        // Verificamos el token temporal
+        // Verificamos el token 
         const decoded = jwt.verify(tempToken, JWT_SECRET);
 
         // Buscamos al usuario con el ID del token
@@ -129,11 +128,11 @@ const verifyOtp = async (req, res) => {
             });
         }
 
-        // Verificamos el código OTP
+        // Verifica cpdigo OTP
         const valid = speakeasy.totp.verify({
-            secret: user.codigoOTP,           // El secreto guardado al registrar
+            secret: user.codigoOTP,           
             encoding: 'base32',
-            token: otpCode,                    // El código que el usuario digitó
+            token: otpCode,     
             window:1
         });
 
@@ -145,16 +144,16 @@ const verifyOtp = async (req, res) => {
             });
         }
 
-        // Si OTP válido, generamos el token definitivo
+        // OTP válido hace el token final valido por 2 horas
         const token = jwt.sign(
-            { id: user._id, nombre: user.nombre },   // En el token ponemos datos del usuario
+            { id: user._id, nombre: user.nombre },   
             JWT_SECRET,
-            { expiresIn: "2h" }                     // Este token permite acceder a las rutas privadas
+            { expiresIn: "2h" }     
         );
 
         return res.status(200).json({
             message: "Autenticación exitosa",
-            token                                    // Este token lo usa el frontend en las rutas privadas
+            token                                 
         });
 
     } catch (error) {
